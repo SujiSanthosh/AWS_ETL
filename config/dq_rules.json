@@ -1,0 +1,61 @@
+{
+  "null_checks": [
+    "transaction_id",
+    "account_id",
+    "customer_id",
+    "txn_timestamp",
+    "amount",
+    "currency",
+    "status"
+  ],
+  "duplicate_keys": [
+    "transaction_id",
+    "txn_timestamp"
+  ],
+  "referential_integrity": {
+    "transactions.account_id -> accounts.account_id": {
+      "left": {
+        "table": "transactions",
+        "column": "account_id"
+      },
+      "right": {
+        "table": "accounts",
+        "column": "account_id"
+      }
+    },
+    "transactions.customer_id -> customers.customer_id": {
+      "left": {
+        "table": "transactions",
+        "column": "customer_id"
+      },
+      "right": {
+        "table": "customers",
+        "column": "customer_id"
+      }
+    }
+  },
+  "business_rules": [
+    {
+      "name": "amount_positive",
+      "expr": "amount > 0"
+    },
+    {
+      "name": "currency_allowed",
+      "expr": "currency IN ('INR','USD','EUR','GBP')"
+    },
+    {
+      "name": "merchant_category_known",
+      "expr": "merchant_category IN ('GROCERY','RESTAURANT','ELECTRONICS','PHARMACY','TRAVEL')"
+    },
+    {
+      "name": "status_valid",
+      "expr": "status IN ('SUCCESS','PENDING','FAILED')"
+    }
+  ],
+  "thresholds": {
+    "max_null_rate": 0.02,
+    "max_duplicate_rate": 0.005,
+    "max_fk_violation_rate": 0.001,
+    "max_business_rule_violation_rate": 0.01
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "Comment": "ETL with DQ checks",
+  "StartAt": "StartGlueJob",
+  "States": {
+    "StartGlueJob": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "banking-dq-etl",
+        "Arguments.$": "$.glue_args"
+      },
+      "Next": "EvaluateDQMetrics"
+    },
+    "EvaluateDQMetrics": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "OutputPath": "$.Payload",
+      "Parameters": {
+        "FunctionName": "evaluate-dq-metrics",
+        "Payload.$": "$"
+      },
+      "Next": "DQChoice"
+    },
+    "DQChoice": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.dq_passed",
+          "BooleanEquals": true,
+          "Next": "Success"
+        }
+      ],
+      "Default": "NotifyFailure"
+    },
+    "NotifyFailure": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "arn:aws:sns:ap-south-1:123456789012:etl-alerts",
+        "Message.$": "$"
+      },
+      "End": true
+    },
+    "Success": {
+      "Type": "Succeed"
+    }
+  }
+}
